@@ -6,6 +6,7 @@ import type {
     TransactionFilters,
     TransactionTypeFilter,
     UserRole,
+    ThemeMode,
 } from "../types";
 import { mockTransactions } from "../data/mockData";
 
@@ -13,11 +14,14 @@ type AppState = {
     transactions: Transaction[];
     role: UserRole;
     filters: TransactionFilters;
+    theme: ThemeMode;
 };
 
 type AppAction =
     | { type: "SET_ROLE"; payload: UserRole }
+    | { type: "SET_THEME"; payload: ThemeMode }
     | { type: "ADD_TRANSACTION"; payload: Transaction }
+    | { type: "DELETE_TRANSACTION"; payload: string }
     | { type: "SET_SEARCH"; payload: string }
     | { type: "SET_TYPE_FILTER"; payload: TransactionTypeFilter }
     | { type: "SET_CATEGORY_FILTER"; payload: string }
@@ -30,6 +34,7 @@ type AppContextValue = {
 };
 
 const TRANSACTIONS_STORAGE_KEY = "finance-dashboard-transactions";
+const THEME_STORAGE_KEY = "finance-dashboard-theme";
 
 const defaultFilters: TransactionFilters = {
     search: "",
@@ -38,6 +43,24 @@ const defaultFilters: TransactionFilters = {
     sortBy: "date",
     sortOrder: "desc",
 };
+
+function getInitialTheme(): ThemeMode {
+    if (typeof window === "undefined") {
+        return "light";
+    }
+
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
+    if (stored === "dark" || stored === "light") {
+        return stored;
+    }
+
+    // Check system preference
+    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        return "dark";
+    }
+
+    return "light";
+}
 
 function getInitialTransactions(): Transaction[] {
     if (typeof window === "undefined") {
@@ -64,16 +87,24 @@ const initialState: AppState = {
     transactions: getInitialTransactions(),
     role: "viewer",
     filters: defaultFilters,
+    theme: getInitialTheme(),
 };
 
 function reducer(state: AppState, action: AppAction): AppState {
     switch (action.type) {
         case "SET_ROLE":
             return { ...state, role: action.payload };
+        case "SET_THEME":
+            return { ...state, theme: action.payload };
         case "ADD_TRANSACTION":
             return {
                 ...state,
                 transactions: [action.payload, ...state.transactions],
+            };
+        case "DELETE_TRANSACTION":
+            return {
+                ...state,
+                transactions: state.transactions.filter((t) => t.id !== action.payload),
             };
         case "SET_SEARCH":
             return {
@@ -121,6 +152,16 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         );
     }, [state.transactions]);
 
+    useEffect(() => {
+        window.localStorage.setItem(THEME_STORAGE_KEY, state.theme);
+
+        if (state.theme === "dark") {
+            document.documentElement.classList.add("dark");
+        } else {
+            document.documentElement.classList.remove("dark");
+        }
+    }, [state.theme]);
+
     const value = useMemo(() => ({ state, dispatch }), [state]);
 
     return (
@@ -128,6 +169,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useApp = () => {
     const context = useContext(AppContext);
     if (!context) {

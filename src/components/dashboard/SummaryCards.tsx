@@ -36,10 +36,10 @@ function Card({
 }) {
     return (
         <article
-            className={`rounded-2xl border border-slate-200/70 bg-gradient-to-br ${tone} p-5 shadow-sm`}
+            className={`rounded-2xl border border-slate-200/70 bg-gradient-to-br ${tone} p-5 shadow-sm dark:border-slate-700/70`}
         >
-            <p className="text-sm font-medium text-slate-600">{title}</p>
-            <h2 className="mt-2 text-2xl font-semibold text-slate-900">
+            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">{title}</p>
+            <h2 className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">
                 {formatCurrency(value)}
             </h2>
         </article>

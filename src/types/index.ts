@@ -8,6 +8,8 @@ export type Transaction = {
 
 export type UserRole = "viewer" | "admin";
 
+export type ThemeMode = "light" | "dark";
+
 export type TransactionTypeFilter = "all" | "income" | "expense";
 
 export type SortBy = "date" | "amount";

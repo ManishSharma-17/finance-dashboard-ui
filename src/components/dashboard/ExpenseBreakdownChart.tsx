@@ -9,15 +9,15 @@ export default function ExpenseBreakdownChart() {
 
     if (expenseBreakdown.length === 0) {
         return (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-6 text-sm text-slate-500">
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-6 text-sm text-slate-500 dark:border-slate-600 dark:bg-slate-800/70 dark:text-slate-400">
                 Expense breakdown will appear once expense transactions are added.
             </div>
         );
     }
 
     return (
-        <div className="h-82 w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="mb-4 text-sm font-semibold text-slate-700">Expense Breakdown</p>
+        <div className="h-82 w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <p className="mb-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Expense Breakdown</p>
             <ResponsiveContainer width="100%" height="85%">
                 <PieChart>
                     <Pie
@@ -40,6 +40,8 @@ export default function ExpenseBreakdownChart() {
                         formatter={(value) =>
                             formatCurrency(typeof value === "number" ? value : 0)
                         }
+                        contentStyle={{ backgroundColor: "rgb(30, 41, 59)", border: "1px solid rgb(71, 85, 105)" }}
+                        labelStyle={{ color: "rgb(226, 232, 240)" }}
                     />
                 </PieChart>
             </ResponsiveContainer>

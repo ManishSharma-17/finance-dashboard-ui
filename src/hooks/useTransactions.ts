@@ -75,18 +75,22 @@ export function useTransactions() {
     }, [state.filters, state.transactions]);
 
     const balanceTrend = useMemo<TrendPoint[]>(() => {
-        let runningBalance = 0;
-        const sortedByDate = [...state.transactions].sort((a, b) => {
+        const sorted = [...state.transactions].sort((a, b) => {
             return new Date(a.date).getTime() - new Date(b.date).getTime();
         });
 
-        return sortedByDate.map((item) => {
-            runningBalance += item.type === "income" ? item.amount : -item.amount;
-            return {
+        const result: TrendPoint[] = [];
+        let balance = 0;
+
+        sorted.forEach((item) => {
+            balance += item.type === "income" ? item.amount : -item.amount;
+            result.push({
                 date: item.date,
-                balance: runningBalance,
-            };
+                balance,
+            });
         });
+
+        return result;
     }, [state.transactions]);
 
     const expenseBreakdown = useMemo<ExpenseCategoryTotal[]>(() => {
